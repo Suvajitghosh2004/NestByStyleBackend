@@ -33,14 +33,18 @@ app.use(
 const allowedOrigins = [
   process.env.FRONTEND_URL,
   "http://localhost:3000",
+  "https://nestbystyle.vercel.app",
   "https://nestbystylepinterest.vercel.app",
+  "https://www.nestbystyle.vercel.app",
 ].filter(Boolean);
 
 app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (mobile apps, Postman)
-      if (!origin || allowedOrigins.includes(origin)) {
+      // Also allow all vercel.app preview deployments
+      const isVercel = origin && origin.endsWith('.vercel.app');
+      if (!origin || allowedOrigins.includes(origin) || isVercel) {
         callback(null, true);
       } else {
         callback(new Error(`CORS blocked: ${origin}`));
