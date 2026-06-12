@@ -14,6 +14,7 @@ const { errorHandler, notFound } = require("./middleware/errorHandler");
 const authRoutes = require("./routes/auth");
 const productRoutes = require("./routes/products");
 const messageRoutes = require("./routes/messages");
+const analyticsRoutes = require("./routes/analytics");
 
 const app = express();
 
@@ -41,9 +42,7 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (mobile apps, Postman)
-      // Also allow all vercel.app preview deployments
-      const isVercel = origin && origin.endsWith('.vercel.app');
+      const isVercel = origin && origin.endsWith(".vercel.app");
       if (!origin || allowedOrigins.includes(origin) || isVercel) {
         callback(null, true);
       } else {
@@ -68,10 +67,10 @@ app.use(
 );
 
 // ── General Middleware ──────────────────────────────────────────────────────
-app.use(compression()); // Gzip responses
+app.use(compression());
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
-app.use(mongoSanitize()); // Prevent MongoDB injection
+app.use(mongoSanitize());
 
 if (process.env.NODE_ENV !== "production") {
   app.use(morgan("dev"));
@@ -98,6 +97,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/messages", messageRoutes);
+app.use("/api/analytics", analyticsRoutes);
 
 // ── 404 & Error Handlers ────────────────────────────────────────────────────
 app.use(notFound);
@@ -109,7 +109,6 @@ const server = app.listen(PORT, () => {
   logger.info(`Server running on port ${PORT} in ${process.env.NODE_ENV} mode`);
 });
 
-// Graceful shutdown
 process.on("SIGTERM", () => {
   logger.info("SIGTERM received. Shutting down gracefully...");
   server.close(() => {
