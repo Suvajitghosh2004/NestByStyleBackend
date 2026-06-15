@@ -15,6 +15,7 @@ const authRoutes = require("./routes/auth");
 const productRoutes = require("./routes/products");
 const messageRoutes = require("./routes/messages");
 const analyticsRoutes = require("./routes/analytics");
+const blogRoutes = require("./routes/blog");
 
 const app = express();
 
@@ -98,6 +99,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api/analytics", analyticsRoutes);
+app.use("/api/blog", blogRoutes);
 
 // ── 404 & Error Handlers ────────────────────────────────────────────────────
 app.use(notFound);
